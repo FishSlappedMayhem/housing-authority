@@ -1,0 +1,52 @@
+# Copies Quartermaster's configuration onto the shared volume. Named after the
+# release revision so that every `helm upgrade` runs it again.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-sync
+  labels: {{- include "ha.labels" . | nindent 4 }}
+data:
+  sync.sh: |
+{{ .Files.Get "files/sync.sh" | indent 4 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-sync-{{ .Release.Revision }}
+  labels: {{- include "ha.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels: {{- include "ha.labels" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- include "ha.pullSecrets" . | nindent 6 }}
+      {{- include "ha.scheduling" . | nindent 6 }}
+      containers:
+        - name: sync
+          image: {{ .Values.configImage }}
+          imagePullPolicy: Always
+          command: [bash, /sync/sync.sh]
+          env:
+            - name: OWNER
+              value: {{ .Values.workspace.uid | int64 | quote }}
+            - name: DOTFILES
+              value: {{ join " " .Values.shared.dotfiles | quote }}
+          securityContext:
+            # Root, to hand new files to the workspace user.
+            runAsUser: 0
+          volumeMounts:
+            - name: shared
+              mountPath: /shared
+            - name: script
+              mountPath: /sync
+      volumes:
+        - name: shared
+          persistentVolumeClaim:
+            claimName: {{ include "ha.claim" . }}
+        - name: script
+          configMap:
+            name: {{ .Release.Name }}-sync

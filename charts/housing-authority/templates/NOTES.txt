@@ -1,0 +1,3 @@
+Point Devsy at this cluster:
+
+  scripts/configure-devsy.sh <kube-context> {{ .Release.Namespace }} {{ .Release.Name }}

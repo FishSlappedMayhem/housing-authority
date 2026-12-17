@@ -1,0 +1,82 @@
+# Everything that differs between clusters is set here. The chart uses only
+# core Kubernetes APIs: where a value names something (a storage class, a
+# Secret, a namespace), that thing must already exist. The chart will not
+# create it. See "Before you install" in the README.
+
+# Image that carries Quartermaster's home/ at /opt/quartermaster/home.
+# Its tag decides which version of the configuration is synced, so pin a
+# sha-* tag to control when configuration changes.
+configImage: ghcr.io/fishslappedmayhem/devcontainer:base
+
+# The chart creates these Secrets. An empty value keeps whatever the cluster
+# already has, so values need supplying only when they change. Supply them at
+# deploy time and never commit them: see "Secrets" in the README.
+secrets:
+  # Environment variables for every workspace. Add keys as needed.
+  env:
+    GITHUB_TOKEN: ""
+    SSH_PRIVATE_KEY_GITHUB: "" # becomes ~/.ssh/id_github; may be base64
+  # Login for pulling images.
+  registry:
+    server: ghcr.io
+    username: ""
+    password: ""
+
+# To manage a Secret some other way, such as External Secrets, name it here and
+# the chart will use it instead of creating its own.
+existingSecrets:
+  env: ""
+  registry: ""
+
+# The volume every workspace shares.
+shared:
+  # Use a PersistentVolumeClaim you manage yourself instead of creating one.
+  existingClaim: ""
+  # Empty uses the cluster's default storage class.
+  storageClass: ""
+  # ReadWriteOnce works only if every workspace runs on one node. If you use
+  # it, set workspace.nodeSelector to pick that node.
+  accessMode: ReadWriteMany
+  size: 5Gi
+  # Files from home/ that each workspace mounts from the shared volume. Names
+  # cannot contain spaces. The image must already have the folders they go in,
+  # owned by the workspace user, or the mount creates them owned by root.
+  dotfiles:
+    - .zshrc
+    - .tmux.conf
+    - .config/starship.toml
+    - .ssh/config
+
+workspace:
+  # The user the devcontainer image runs as.
+  home: /home/vscode
+  uid: 1000
+  # Each workspace also gets a volume of its own for source code.
+  storageClass: ""
+  diskSize: 10Gi
+  resources: {}
+  nodeSelector: {}
+  tolerations: []
+
+serviceAccount:
+  name: workspace
+  # Cloud identity goes here, e.g. eks.amazonaws.com/role-arn or
+  # iam.gke.io/gcp-service-account.
+  annotations: {}
+
+# Existing namespaces that workspaces may deploy to, with the `edit` role.
+deployNamespaces: []
+
+# The tool that creates workspaces.
+launcher:
+  # Container name its provider looks for: "devsy", or "devpod" for DevPod.
+  # See docs/launcher.md.
+  containerName: devsy
+  # Who may create workspaces, as RBAC subjects. Cluster admins need no entry.
+  subjects: []
+
+# Block connections to workspaces from other pods. Launching and SSH still work,
+# because they go through the Kubernetes API. Needs a network plugin that
+# enforces NetworkPolicy; on others it has no effect.
+networkPolicy:
+  enabled: true

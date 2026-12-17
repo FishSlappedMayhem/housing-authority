@@ -1,0 +1,18 @@
+{{- if not .Values.shared.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "ha.claim" . }}
+  labels: {{- include "ha.labels" . | nindent 4 }}
+  annotations:
+    # Holds the Claude login and history, so it outlives `helm uninstall`.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ .Values.shared.accessMode }}]
+  {{- with .Values.shared.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.shared.size }}
+{{- end }}
