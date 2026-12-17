@@ -17,6 +17,20 @@ imagePullSecrets:
   - name: {{ .Values.existingSecrets.registry | default (printf "%s-registry" .Release.Name) }}
 {{- end }}
 
+{{/* nodeSelector as the launcher's KEY=VALUE,KEY=VALUE. */}}
+{{- define "ha.nodeSelector" -}}
+{{- $pairs := list }}
+{{- range $key, $value := .Values.workspace.nodeSelector }}
+{{- $pairs = append $pairs (printf "%s=%s" $key (toString $value)) }}
+{{- end }}
+{{- join "," $pairs }}
+{{- end }}
+
+{{- define "ha.scheduling" -}}
+nodeSelector: {{ .Values.workspace.nodeSelector | toJson }}
+tolerations: {{ .Values.workspace.tolerations | toJson }}
+{{- end }}
+
 {{/* Template the launcher merges into every workspace pod. */}}
 {{- define "ha.podTemplate" -}}
 apiVersion: v1
@@ -27,14 +41,7 @@ metadata:
 spec:
   restartPolicy: Never
 {{ include "ha.pullSecrets" . | indent 2 }}
-{{- with .Values.workspace.nodeSelector }}
-  nodeSelector:
-{{ toYaml . | indent 4 }}
-{{- end }}
-{{- with .Values.workspace.tolerations }}
-  tolerations:
-{{ toYaml . | indent 4 }}
-{{- end }}
+{{- include "ha.scheduling" . | nindent 2 }}
   containers:
     - name: {{ .Values.launcher.containerName }}
       env:

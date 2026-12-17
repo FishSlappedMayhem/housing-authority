@@ -3,6 +3,7 @@
 # files it issues. Only the items named here are written, so logins, history
 # and plugins are never touched. Files deleted upstream are not deleted here.
 set -euo pipefail
+set -f # names in lists are literal
 umask 077
 
 SRC="${SRC:-/opt/quartermaster/home}"
@@ -47,6 +48,8 @@ fi
 # would leave running workspaces on the old copy.
 for file in $DOTFILES; do
     mkdir -p "$DST/dotfiles/$(dirname "$file")"
+    # A workspace started before the file existed leaves an empty folder here.
+    if [ -d "$DST/dotfiles/$file" ]; then rmdir "$DST/dotfiles/$file"; fi
     cp "$SRC/$file" "$DST/dotfiles/$file"
 done
 

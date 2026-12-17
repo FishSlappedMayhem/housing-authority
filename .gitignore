@@ -433,3 +433,6 @@ override.toveveoverridf.json
 
 # Ansible
 *.retry
+
+# This template declares Secrets but contains no values.
+!charts/housing-authority/templates/secrets.yaml

@@ -36,7 +36,8 @@ The choice of Devsy, and the standing of DevPod, are recorded in [docs/launcher.
 The cluster must already have:
 
 1. **Storage that several pods can write to** (`ReadWriteMany`), such as NFS, Filestore on GKE, or EFS on EKS. A cluster with one node can use any storage it has: see [`clusters/single-node.yaml`](clusters/single-node.yaml). The storage must permit `chown`, or present its files as owned by `workspace.uid`.
-2. **Permission for privileged pods**, only if a project uses the docker-in-docker feature. Some managed clusters refuse them.
+2. **Images with the expected home.** Workspaces mount dotfiles into `~/.config` and `~/.ssh`, so a project's image must have both, owned by the workspace user. Images based on the Quartermaster's do.
+3. **Permission for privileged pods**, only if a project uses the docker-in-docker feature. Some managed clusters refuse them.
 
 ## Installation
 
@@ -73,7 +74,7 @@ jq -n '{secrets: {
     --values clusters/<name>.yaml --values - --wait --wait-for-jobs
 ```
 
-Later upgrades may omit them, and the cluster keeps what it has. The `// ""` matters: a variable that is not set would otherwise arrive as `null`, which Helm takes as an instruction to remove the key. This relies on Helm reading the cluster, so tools that only render the chart, such as Argo CD, should name their own Secrets in `existingSecrets` instead. A running workspace sees a changed value once it is recreated.
+Later upgrades may omit them, and the cluster keeps what it has. The `// ""` matters: a variable that is not set would otherwise arrive as `null`, which Helm takes as an instruction to remove the key. This relies on Helm reading the cluster, so tools that only render the chart, such as Argo CD, should name their own Secrets in `existingSecrets` instead. A running workspace sees a changed value once it is recreated. `helm rollback` restores the values from the older release, so supply current ones again afterwards.
 
 A project's own `.env` file remains the project's affair. It is not shared, and belongs inside that workspace.
 
@@ -86,4 +87,5 @@ Every workspace can read the shared login, and so can anyone able to open a shel
 ```bash
 helm lint charts/housing-authority
 test/sync-test.sh
+test/chart-test.sh
 ```

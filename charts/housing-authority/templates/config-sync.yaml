@@ -16,6 +16,7 @@ metadata:
   labels: {{- include "ha.labels" . | nindent 4 }}
 spec:
   backoffLimit: 2
+  activeDeadlineSeconds: 900
   template:
     metadata:
       labels: {{- include "ha.labels" . | nindent 8 }}
@@ -23,12 +24,7 @@ spec:
       restartPolicy: Never
       automountServiceAccountToken: false
       {{- include "ha.pullSecrets" . | nindent 6 }}
-      {{- with .Values.workspace.nodeSelector }}
-      nodeSelector: {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.workspace.tolerations }}
-      tolerations: {{- toYaml . | nindent 8 }}
-      {{- end }}
+      {{- include "ha.scheduling" . | nindent 6 }}
       containers:
         - name: sync
           image: {{ .Values.configImage }}
@@ -36,7 +32,7 @@ spec:
           command: [bash, /sync/sync.sh]
           env:
             - name: OWNER
-              value: {{ .Values.workspace.uid | quote }}
+              value: {{ .Values.workspace.uid | int64 | quote }}
             - name: DOTFILES
               value: {{ join " " .Values.shared.dotfiles | quote }}
           securityContext:

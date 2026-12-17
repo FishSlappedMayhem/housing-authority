@@ -9,8 +9,20 @@ metadata:
 data:
   KUBERNETES_NAMESPACE: {{ .Release.Namespace | quote }}
   CREATE_NAMESPACE: "false"
+  # Otherwise the launcher replaces the chart's pull Secret with one made from
+  # the client's own registry login.
+  KUBERNETES_PULL_SECRETS_ENABLED: "false"
   SERVICE_ACCOUNT: {{ .Values.serviceAccount.name | quote }}
   DISK_SIZE: {{ .Values.workspace.diskSize | quote }}
   STORAGE_CLASS: {{ .Values.workspace.storageClass | quote }}
+  # Set as an option as well as in the templates: without it, the launcher ties
+  # the workspace to whichever node its architecture check happened to run on.
+  NODE_SELECTOR: {{ include "ha.nodeSelector" . | quote }}
+  ARCH_DETECTION_POD_MANIFEST_TEMPLATE: |
+    apiVersion: v1
+    kind: Pod
+    spec:
+      restartPolicy: Never
+{{- include "ha.scheduling" . | nindent 6 }}
   POD_MANIFEST_TEMPLATE: |
 {{ include "ha.podTemplate" . | indent 4 }}

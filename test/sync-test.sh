@@ -21,6 +21,7 @@ bash "$sync" > /dev/null
 echo login > "$DST/claude/.credentials.json"; echo state > "$DST/claude/.claude.json"
 echo '{"theme":"light","model":"x","sandbox":{"enabled":false,"extra":1}}' > "$DST/claude/settings.json"
 mkdir "$DST/claude/skills/local"; echo v2 > "$SRC/.zshrc"; echo v2 > "$SRC/.claude/skills/a/SKILL.md"
+rm "$DST/dotfiles/.config/starship.toml"; mkdir "$DST/dotfiles/.config/starship.toml" # as left by an early mount
 before="$(inode "$DST/dotfiles/.zshrc")"
 bash "$sync" > /dev/null
 
@@ -29,6 +30,7 @@ bash "$sync" > /dev/null
 [ -d "$DST/claude/skills/local" ] || fail "local skill removed"
 [ "$(cat "$DST/claude/skills/a/SKILL.md")" = v2 ] || fail "skill not updated"
 [ "$(cat "$DST/dotfiles/.zshrc")" = v2 ] || fail "dotfile not updated"
+[ "$(cat "$DST/dotfiles/.config/starship.toml")" = s ] || fail "folder left in place of a dotfile"
 [ "$(inode "$DST/dotfiles/.zshrc")" = "$before" ] || fail "dotfile replaced, not overwritten"
 node -e 'require("assert").deepStrictEqual(JSON.parse(require("fs").readFileSync(process.argv[1])),
   {theme:"dark",model:"x",sandbox:{enabled:true,extra:1}})' "$DST/claude/settings.json" || fail "settings merge"

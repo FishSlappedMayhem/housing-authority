@@ -38,7 +38,9 @@ shared:
   # it, set workspace.nodeSelector to pick that node.
   accessMode: ReadWriteMany
   size: 5Gi
-  # Files from home/ that each workspace mounts from the shared volume.
+  # Files from home/ that each workspace mounts from the shared volume. Names
+  # cannot contain spaces. The image must already have the folders they go in,
+  # owned by the workspace user, or the mount creates them owned by root.
   dotfiles:
     - .zshrc
     - .tmux.conf
