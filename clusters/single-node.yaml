@@ -4,8 +4,3 @@
 # setting workspace.nodeSelector to keep workspaces on the node with the volume.
 shared:
   accessMode: ReadWriteOnce
-
-imagePullSecrets: [ghcr]
-
-workspace:
-  envSecret: workspace-env

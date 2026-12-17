@@ -8,8 +8,25 @@
 # sha-* tag to control when configuration changes.
 configImage: ghcr.io/fishslappedmayhem/devcontainer:base
 
-# Names of existing image pull Secrets, e.g. [ghcr].
-imagePullSecrets: []
+# The chart creates these Secrets. An empty value keeps whatever the cluster
+# already has, so values need supplying only when they change. Supply them at
+# deploy time and never commit them: see "Secrets" in the README.
+secrets:
+  # Environment variables for every workspace. Add keys as needed.
+  env:
+    GITHUB_TOKEN: ""
+    SSH_PRIVATE_KEY_GITHUB: "" # becomes ~/.ssh/id_github; may be base64
+  # Login for pulling images.
+  registry:
+    server: ghcr.io
+    username: ""
+    password: ""
+
+# To manage a Secret some other way, such as External Secrets, name it here and
+# the chart will use it instead of creating its own.
+existingSecrets:
+  env: ""
+  registry: ""
 
 # The volume every workspace shares.
 shared:
@@ -35,10 +52,6 @@ workspace:
   # Each workspace also gets a volume of its own for source code.
   storageClass: ""
   diskSize: 10Gi
-  # Name of an existing Secret whose keys become environment variables in every
-  # workspace, e.g. GITHUB_TOKEN and SSH_PRIVATE_KEY_GITHUB. Devsy ignores
-  # runArgs in a cluster, so a repo's --env-file does not work there.
-  envSecret: ""
   resources: {}
   nodeSelector: {}
   tolerations: []

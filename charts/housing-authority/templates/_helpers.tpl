@@ -8,13 +8,13 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{ .Values.shared.existingClaim | default (printf "%s-shared" .Release.Name) }}
 {{- end }}
 
+{{- define "ha.envSecret" -}}
+{{ .Values.existingSecrets.env | default (printf "%s-env" .Release.Name) }}
+{{- end }}
+
 {{- define "ha.pullSecrets" -}}
-{{- with .Values.imagePullSecrets }}
 imagePullSecrets:
-{{- range . }}
-  - name: {{ . }}
-{{- end }}
-{{- end }}
+  - name: {{ .Values.existingSecrets.registry | default (printf "%s-registry" .Release.Name) }}
 {{- end }}
 
 {{/* Template the launcher merges into every workspace pod. */}}
@@ -26,9 +26,7 @@ metadata:
     housing-authority/workspace: "true"
 spec:
   restartPolicy: Never
-{{- with (include "ha.pullSecrets" . | trim) }}
-{{ . | indent 2 }}
-{{- end }}
+{{ include "ha.pullSecrets" . | indent 2 }}
 {{- with .Values.workspace.nodeSelector }}
   nodeSelector:
 {{ toYaml . | indent 4 }}
@@ -43,11 +41,9 @@ spec:
         # Keeps .claude.json on the shared volume with everything else.
         - name: CLAUDE_CONFIG_DIR
           value: {{ .Values.workspace.home }}/.claude
-{{- with .Values.workspace.envSecret }}
       envFrom:
         - secretRef:
-            name: {{ . }}
-{{- end }}
+            name: {{ include "ha.envSecret" . }}
 {{- with .Values.workspace.resources }}
       resources:
 {{ toYaml . | indent 8 }}

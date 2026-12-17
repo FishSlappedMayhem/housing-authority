@@ -3,7 +3,7 @@
 # Usage: configure-devsy.sh <kube-context> [namespace] [release]
 set -euo pipefail
 context="${1:?usage: configure-devsy.sh <kube-context> [namespace] [release]}"
-namespace="${2:-workspaces}"
+namespace="${2:-housing-authority}"
 release="${3:-housing-authority}"
 
 get() { kubectl --context "$context" -n "$namespace" get configmap "$release-launcher" -o "go-template=$1"; }

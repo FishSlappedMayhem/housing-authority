@@ -1,15 +1,12 @@
 # Copy to clusters/<name>.yaml and keep only what your cluster needs changed.
 # Everything else, with explanations, is in charts/housing-authority/values.yaml.
-# These files are committed: name Secrets here, never include their contents.
-
-imagePullSecrets: [ghcr]
+# These files are committed, so never put the values of secrets in them.
 
 shared:
   storageClass: my-shared-storage # must support ReadWriteMany
 
 workspace:
   storageClass: my-fast-storage
-  envSecret: workspace-env
   resources:
     requests: { cpu: 500m, memory: 2Gi }
 
