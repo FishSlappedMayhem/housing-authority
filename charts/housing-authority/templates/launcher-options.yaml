@@ -1,0 +1,16 @@
+# The contract with the launcher: provider options for this cluster, one per
+# key. scripts/configure-devpod.sh reads them, so a client needs to know only
+# the cluster, the namespace and the release.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-launcher
+  labels: {{- include "ha.labels" . | nindent 4 }}
+data:
+  KUBERNETES_NAMESPACE: {{ .Release.Namespace | quote }}
+  CREATE_NAMESPACE: "false"
+  SERVICE_ACCOUNT: {{ .Values.serviceAccount.name | quote }}
+  DISK_SIZE: {{ .Values.workspace.diskSize | quote }}
+  STORAGE_CLASS: {{ .Values.workspace.storageClass | quote }}
+  POD_MANIFEST_TEMPLATE: |
+{{ include "ha.podTemplate" . | indent 4 }}

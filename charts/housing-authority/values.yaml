@@ -1,0 +1,66 @@
+# Everything that differs between clusters is set here. The chart uses only
+# core Kubernetes APIs: where a value names something (a storage class, a
+# Secret, a namespace), that thing must already exist. The chart will not
+# create it. See "Before you install" in the README.
+
+# Image that carries Quartermaster's home/ at /opt/quartermaster/home.
+# Its tag decides which version of the configuration is synced, so pin a
+# sha-* tag to control when configuration changes.
+configImage: ghcr.io/fishslappedmayhem/devcontainer:base
+
+# Names of existing image pull Secrets, e.g. [ghcr].
+imagePullSecrets: []
+
+# The volume every workspace shares.
+shared:
+  # Use a PersistentVolumeClaim you manage yourself instead of creating one.
+  existingClaim: ""
+  # Empty uses the cluster's default storage class.
+  storageClass: ""
+  # ReadWriteOnce works only if every workspace runs on one node. If you use
+  # it, set workspace.nodeSelector to pick that node.
+  accessMode: ReadWriteMany
+  size: 5Gi
+  # Files from home/ that each workspace mounts from the shared volume.
+  dotfiles:
+    - .zshrc
+    - .tmux.conf
+    - .config/starship.toml
+    - .ssh/config
+
+workspace:
+  # The user the devcontainer image runs as.
+  home: /home/vscode
+  uid: 1000
+  # Each workspace also gets a volume of its own for source code.
+  storageClass: ""
+  diskSize: 10Gi
+  # Name of an existing Secret whose keys become environment variables in every
+  # workspace, e.g. GITHUB_TOKEN and SSH_PRIVATE_KEY_GITHUB. DevPod ignores
+  # runArgs in a cluster, so a repo's --env-file does not work there.
+  envSecret: ""
+  resources: {}
+  nodeSelector: {}
+  tolerations: []
+
+serviceAccount:
+  name: devpod-workspace
+  # Cloud identity goes here, e.g. eks.amazonaws.com/role-arn or
+  # iam.gke.io/gcp-service-account.
+  annotations: {}
+
+# Existing namespaces that workspaces may deploy to, with the `edit` role.
+deployNamespaces: []
+
+# The tool that creates workspaces.
+launcher:
+  # Container name its provider looks for: "devpod", or "devsy" for Devsy.
+  containerName: devpod
+  # Who may create workspaces, as RBAC subjects. Cluster admins need no entry.
+  subjects: []
+
+# Block connections to workspaces from other pods. Launching and SSH still work,
+# because they go through the Kubernetes API. Needs a network plugin that
+# enforces NetworkPolicy; on others it has no effect.
+networkPolicy:
+  enabled: true

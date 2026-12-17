@@ -1,0 +1,5 @@
+apiVersion: v2
+name: housing-authority
+description: Everything a cluster needs before devcontainers can be launched into it.
+type: application
+version: 0.1.0
