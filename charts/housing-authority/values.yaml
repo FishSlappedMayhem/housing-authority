@@ -36,7 +36,7 @@ workspace:
   storageClass: ""
   diskSize: 10Gi
   # Name of an existing Secret whose keys become environment variables in every
-  # workspace, e.g. GITHUB_TOKEN and SSH_PRIVATE_KEY_GITHUB. DevPod ignores
+  # workspace, e.g. GITHUB_TOKEN and SSH_PRIVATE_KEY_GITHUB. Devsy ignores
   # runArgs in a cluster, so a repo's --env-file does not work there.
   envSecret: ""
   resources: {}
@@ -44,7 +44,7 @@ workspace:
   tolerations: []
 
 serviceAccount:
-  name: devpod-workspace
+  name: workspace
   # Cloud identity goes here, e.g. eks.amazonaws.com/role-arn or
   # iam.gke.io/gcp-service-account.
   annotations: {}
@@ -54,8 +54,9 @@ deployNamespaces: []
 
 # The tool that creates workspaces.
 launcher:
-  # Container name its provider looks for: "devpod", or "devsy" for Devsy.
-  containerName: devpod
+  # Container name its provider looks for: "devsy", or "devpod" for DevPod.
+  # See docs/launcher.md.
+  containerName: devsy
   # Who may create workspaces, as RBAC subjects. Cluster admins need no entry.
   subjects: []
 

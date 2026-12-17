@@ -1,5 +1,5 @@
 # The contract with the launcher: provider options for this cluster, one per
-# key. scripts/configure-devpod.sh reads them, so a client needs to know only
+# key. scripts/configure-devsy.sh reads them, so a client needs to know only
 # the cluster, the namespace and the release.
 apiVersion: v1
 kind: ConfigMap

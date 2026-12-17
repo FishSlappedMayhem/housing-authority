@@ -1,0 +1,11 @@
+# A cluster with one node, using its default storage class.
+# ReadWriteOnce means one node, not one pod, so every workspace can share the
+# volume. Adding a second node means either moving to ReadWriteMany storage or
+# setting workspace.nodeSelector to keep workspaces on the node with the volume.
+shared:
+  accessMode: ReadWriteOnce
+
+imagePullSecrets: [ghcr]
+
+workspace:
+  envSecret: workspace-env

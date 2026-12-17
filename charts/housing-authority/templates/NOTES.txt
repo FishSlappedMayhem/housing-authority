@@ -1,3 +1,3 @@
-Point DevPod at this cluster:
+Point Devsy at this cluster:
 
-  scripts/configure-devpod.sh <kube-context> {{ .Release.Namespace }} {{ .Release.Name }}
+  scripts/configure-devsy.sh <kube-context> {{ .Release.Namespace }} {{ .Release.Name }}
