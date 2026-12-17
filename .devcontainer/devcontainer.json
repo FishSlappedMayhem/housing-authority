@@ -49,9 +49,7 @@
   // "forwardPorts": [],
 
   // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": {
-    "SETUP KUBECONFIG": "mkdir -p /home/vscode/.kube && cp /workspaces/potential-fishstick/.devcontainer/.kubeconfig /home/vscode/.kube/config && chown -R vscode:vscode /home/vscode/.kube"
-  },
+  // "postCreateCommand": "",
 
   // Configure tool-specific properties.
   // "customizations": {},
