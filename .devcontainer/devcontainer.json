@@ -3,7 +3,7 @@
 {
   "name": "Devcontainer Devcontainer",
   // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-  "image": "ghcr.io/fish-slapped-mayhem/devcontainer:base",
+  "image": "ghcr.io/fishslappedmayhem/devcontainer:base",
 
   // Use a named volume instead of your host folder
   "workspaceFolder": "/workspace",
